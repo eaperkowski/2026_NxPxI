@@ -30,8 +30,8 @@ int.cols <- c("#d87964", "#5887af")
 # Anet
 ###############
 # Model
-anet_model <- lmer(A ~ inoc * n_trt * p_trt + (1 | block) + (1 | machine),
-                   data = subset(df, p_trt < 33))
+anet_model <- lmer(log(A) ~ inoc * p_trt + (1 | block) + (1 | machine),
+                   data = subset(df, n_trt == "210"))
 
 # Check normality assumptions
 plot(anet_model)
@@ -44,6 +44,9 @@ outlierTest(anet_model)
 # Model output
 summary(anet_model)
 Anova(anet_model)
+
+# Pairwise comparisons
+test(emtrends(anet_model, ~1, "p_trt", type = "response"))
 
 # Plot
 anet_plot <- ggplot(data = subset(df, p_trt < 32), 
@@ -74,8 +77,8 @@ anet_plot
 # gsw
 ###############
 # Model
-gsw_model <- lmer(gsw ~ inoc * n_trt * p_trt + (1 | block) + (1 | machine),
-            data = subset(df, p_trt < 33))
+gsw_model <- lmer(gsw ~ inoc * p_trt + (1 | block) + (1 | machine),
+            data = subset(df, n_trt == "210"))
 
 # Check normality assumptions
 plot(gsw_model)
@@ -89,9 +92,12 @@ outlierTest(gsw_model)
 summary(gsw_model)
 Anova(gsw_model)
 
+# Post-hoc comparisons: P fertilization effect
+test(emtrends(gsw_model, ~1, "p_trt"))
+
 # Post-hoc comparisons: Inoculation-by-N fertilization interaction
 cld(emmeans(gsw_model, pairwise~inoc*n_trt))
-## Inoculated plants have greater stomtal conductance, but only under low N
+## Inoculated plants have greater stomatal conductance, but only under low N
 
 # Post-hoc comparisons: N fertilization-by-P fertilization interaction
 test(emtrends(gsw_model, ~n_trt, "p_trt"))
@@ -147,8 +153,8 @@ gsw_plot
 # Vcmax
 ###############
 # Model
-vcmax_model <- lmer(Vcmax ~ inoc * n_trt * p_trt + (1 | block),
-                    data = subset(df, p_trt < 33))
+vcmax_model <- lmer(Vcmax ~ inoc * p_trt + (1 | block),
+                    data = subset(df, n_trt == "210"))
 
 # Check normality assumptions
 plot(vcmax_model)
@@ -194,8 +200,8 @@ vcmax_plot
 # Jmax
 ###############
 # Model
-jmax_model <- lmer(sqrt(Jmax) ~ inoc * n_trt * p_trt + (1 | block),
-              data = subset(df, p_trt < 33))
+jmax_model <- lmer(sqrt(Jmax) ~ inoc * p_trt + (1 | block) + (1 | machine),
+              data = subset(df, n_trt == "210"))
 
 # Check normality assumptions
 plot(jmax_model)
@@ -210,11 +216,15 @@ summary(jmax_model)
 Anova(jmax_model)
 
 # Post-hoc comparisons: P fertilization-by-inoculation-by-N fertilization
+test(emtrends(jmax_model, ~n_trt, "p_trt", type = "response"))
+
+
+
 cld(emmeans(jmax_model, pairwise~inoc*n_trt))
 ## Jmax25 is greater in inoculated plants, but only under 0 ppm N
 
 # Plot
-jmax_plot <- ggplot(data = subset(df, p_trt < 32), 
+jmax_plot <- ggplot(data = subset(df, p_trt < 94), 
                      aes(x = p_trt, y = Jmax, fill = inoc.ntrt)) +
   geom_jitter(aes(shape = inoc), size = 4, width = 0.5) +
   scale_fill_manual(values = full.cols,
@@ -241,8 +251,8 @@ jmax_plot
 # Jmax : Vcmax
 ###############
 # Model
-jvmax_model <- lmer(log(Jmax_Vcmax) ~ inoc * n_trt * p_trt + (1 | block),
-                    data = subset(df, p_trt < 33))
+jvmax_model <- lmer(Jmax_Vcmax ~ inoc * p_trt + (1 | block) + (1 | machine),
+                    data = subset(df, n_trt == "210"))
 
 # Check normality assumptions
 plot(jvmax_model)
@@ -257,7 +267,7 @@ summary(jvmax_model)
 Anova(jvmax_model)
 
 # Post-hoc comparisons: N fertilization-by-P fertilization interaction
-test(emtrends(jvmax_model, pairwise~n_trt, "p_trt"))
+test(emtrends(jvmax_model, pairwise~inoc, "p_trt"))
 ## P fertilization significantly increases Jmax:Vcmax, but only under 0 ppm N
 
 test(emtrends(jvmax_model, pairwise~n_trt*inoc, "p_trt"))
@@ -314,8 +324,8 @@ jvmax_plot
 df$iwue[19] <- NA
 
 # Model
-iwue_model <- lmer(log(iwue) ~ inoc * n_trt * p_trt + (1 | block),
-                    data = subset(df, p_trt < 33))
+iwue_model <- lmer(log(iwue) ~ inoc * p_trt + (1 | block) + (1 | machine),
+                    data = subset(df, n_trt == "210"))
 
 # Check normality assumptions
 plot(iwue_model)
@@ -328,6 +338,8 @@ outlierTest(iwue_model)
 # Model output
 summary(iwue_model)
 Anova(iwue_model)
+
+test(emtrends(iwue_model, ~1, "p_trt"))
 
 # Pairwise comparisons: N fertilization-by-P fertilization interaction
 test(emtrends(iwue_model, pairwise~n_trt, "p_trt"))
@@ -389,8 +401,8 @@ iwue_plot
 df$l[20] <- NA
 
 # Model
-l_model <- lmer(l ~ inoc * n_trt * p_trt + (1 | block),
-                   data = subset(df, p_trt < 33))
+l_model <- lmer(l ~ inoc * p_trt + (1 | block) + (1 | machine),
+                   data = subset(df, n_trt == "210"))
 
 # Check normality assumptions
 plot(l_model)
@@ -405,7 +417,7 @@ summary(l_model)
 Anova(l_model)
 
 # Post-hoc comparisons: marginal inoculation-by-P fertilization interaction
-test(emtrends(l_model, pairwise~inoc, "p_trt"))
+test(emtrends(l_model, ~1, "p_trt"))
 ## Inoculated plants experience a marginal increase in stomatal limitation with
 ## increasing P fertilization, no response in uninoculated plants
 
@@ -464,17 +476,44 @@ l_plot <- ggplot(data = subset(df, p_trt < 32),
         legend.text.align = 0)
 l_plot
 
+###############
+#  Total leaf area
+###############
+# Remove outliers
+df$tla_cm2[91] <- NA
 
-png("../drafts/figs/NxPxI_snapshot_phys.png", 
-    height = 10, width = 14, units = "in", res = 600)
+# Model
+tlacm2_model <- lmer(log(tla_cm2) ~ inoc * p_trt + (1 | block),
+                data = subset(df, n_trt == "210" & p_trt < 33))
+
+# Check normality assumptions
+plot(tlacm2_model)
+qqnorm(residuals(tlacm2_model))
+qqline(residuals(tlacm2_model))
+hist(residuals(tlacm2_model))
+shapiro.test(residuals(tlacm2_model))
+outlierTest(tlacm2_model)
+
+# Model output
+summary(tlacm2_model)
+Anova(tlacm2_model)
+
+test(emtrends(tlacm2_model, ~1, "p_trt"))
+
+
+###############
+# Make plots
+###############
+# png("../drafts/figs/NxPxI_snapshot_phys.png", 
+#     height = 10, width = 14, units = "in", res = 600)
 ggarrange(anet_plot, gsw_plot, iwue_plot, l_plot,
           ncol = 2, nrow = 2, common.legend = TRUE, legend = "right",
           align = "hv", labels = c("(a)", "(b)", "(c)", "(d)"))
-dev.off()
+# dev.off()
 
-png("../drafts/figs/NxPxI_photoCapacity.png", 
-    height = 10, width = 14, units = "in", res = 600)
+# png("../drafts/figs/NxPxI_photoCapacity.png", 
+#     height = 10, width = 14, units = "in", res = 600)
 ggarrange(vcmax_plot, jmax_plot, jvmax_plot,
           ncol = 2, nrow = 2, common.legend = TRUE, legend = "right",
           align = "hv", labels = c("(a)", "(b)", "(c)", "(d)"))
-dev.off()
+# dev.off()
